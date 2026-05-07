@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gym Workout</title>
+  <style>
+    /* Previous styles same rahenge */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+    body {
+      background: #0a0d14;
+      color: white;
+    }
+    .app {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .hero {
+      background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.6)), 
+                  url('https://images.pexels.com/photos/1552242/pexels-photo-1552242.jpeg');
+      background-size: cover;
+      border-radius: 30px;
+      padding: 60px 40px;
+      margin-bottom: 30px;
+    }
+    .hero h1 {
+      font-size: 4rem;
+    }
+    .start-btn {
+      background: #ffae42;
+      border: none;
+      padding: 15px 40px;
+      font-size: 1.5rem;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+    .card-grid {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+    .muscle-card {
+      background: #1f2a38;
+      padding: 10px 25px;
+      border-radius: 50px;
+      cursor: pointer;
+      border: 1px solid #455979;
+    }
+    .muscle-card.active {
+      background: #f9a826;
+      color: black;
+    }
+    .workout-panel {
+      display: flex;
+      gap: 20px;
+      background: #141c28;
+      border-radius: 30px;
+      padding: 20px;
+    }
+    .exercise-cat-list {
+      width: 250px;
+      background: #0f1724;
+      border-radius: 20px;
+      padding: 15px;
+    }
+    .cat-item {
+      padding: 12px 20px;
+      margin: 5px 0;
+      border-radius: 30px;
+      cursor: pointer;
+      color: #cbd5ec;
+    }
+    .cat-item.active-cat {
+      background: #2e435f;
+      color: white;
+    }
+    .exercise-detail-area {
+      flex: 1;
+      background: #111a26;
+      border-radius: 20px;
+      padding: 20px;
+    }
+	 /* BMI Calculator */
+    .bmi-section {
+      background: var(--bg-primary);
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      border: 1px solid var(--border);
+    }
+
+    .bmi-inputs {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin: 1rem 0;
+    }
+
+    .bmi-input {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .bmi-input input {
+      width: 100%;
+      padding: 0.8rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .bmi-result {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: var(--accent);
+    }
+    .info-strip {
+      background: #1e2d3f;
+      padding: 20px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      border-left: 10px solid #ffae42;
+    }
+    .exercise-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .ex-card {
+      background: #1d2c3e;
+      border-radius: 20px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+    .ex-card:hover {
+      transform: translateY(-5px);
+      border: 1px solid #f9a826;
+    }
+    .anim-block {
+      position: relative;
+      height: 200px;
+      background: #1f3142;
+      overflow: hidden;
+    }
+    .static-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .gif-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .ex-card:hover .gif-overlay {
+      opacity: 1;
+    }
+    .video-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 0.3s;
+      background: black;
+    }
+    .ex-card:hover .video-overlay {
+      opacity: 1;
+    }
+    .gif-badge {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(0,0,0,0.7);
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      border: 1px solid gold;
+    }
+    .card-footer {
+      padding: 15px;
+    }
+    .target-muscle {
+      color: #b7d0f5;
+      margin: 8px 0;
+    }
+    .machine-name {
+      background: #2e405b;
+      padding: 5px 15px;
+      border-radius: 30px;
+      display: inline-block;
+      color: #ffda9e;
+    }
+    .card-reps {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #3e5a7a;
+    }
+    @media (max-width: 768px) {
+      .workout-panel {
+        flex-direction: column;
+      }
+      .exercise-cat-list {
+        width: 100%;
+      }
+      .exercise-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero h1 {
+        font-size: 2.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Hero Section -->
+    <div class="hero">
+      <h1>💪 IRON REALM<br><span style="font-size: 1.5rem;">Video demos on hover</span></h1>
+      <button class="start-btn">🏋️ START WORKOUT</button>
+    </div>
+	    
+
+    <!-- Muscle Groups -->
+    <div class="card-grid" id="muscleCards">
+      <div class="muscle-card active" data-cat="chest">🔥 Chest</div>
+      <div class="muscle-card" data-cat="back">🔙 Back</div>
+      <div class="muscle-card" data-cat="biceps">💪 Biceps</div>
+      <div class="muscle-card" data-cat="triceps">👊 Triceps</div>
+      <div class="muscle-card" data-cat="legs">🦵 Legs</div>
+      <div class="muscle-card" data-cat="shoulder">⬆️ Shoulder</div>
+      <div class="muscle-card" data-cat="abs">🧘 Abs</div>
+    </div>
+
+    <!-- Main Workout Panel -->
+    <div class="workout-panel">
+      <!-- Left Categories -->
+      <div class="exercise-cat-list" id="catList">
+        <div class="cat-item active-cat" data-cat="chest">🔥 Chest</div>
+        <div class="cat-item" data-cat="back">🔙 Back</div>
+        <div class="cat-item" data-cat="biceps">💪 Biceps</div>
+        <div class="cat-item" data-cat="triceps">👊 Triceps</div>
+        <div class="cat-item" data-cat="legs">🦵 Legs</div>
+        <div class="cat-item" data-cat="shoulder">⬆️ Shoulder</div>
+        <div class="cat-item" data-cat="abs">🧘 Abs</div>
+      </div>
+
+      <!-- Right Content -->
+      <div class="exercise-detail-area">
+	  
+	   <!-- BMI Calculator -->
+        <div class="bmi-section">
+          <h3><i class="fas fa-calculator"></i> BMI Calculator</h3>
+          <div class="bmi-inputs">
+            <div class="bmi-input">
+              <label>Height (cm)</label>
+              <input type="number" id="height" placeholder="170">
+            </div>
+            <div class="bmi-input">
+              <label>Weight (kg)</label>
+              <input type="number" id="weight" placeholder="70">
+            </div>
+            <button class="timer-btn" style="width: auto; padding: 0 20px;" onclick="calculateBMI()">Calculate</button>
+          </div>
+          <div class="bmi-result" id="bmiResult">BMI: -</div>
+        </div>
+		
+        <!-- Steps & Reps -->
+        <div class="info-strip">
+          <div>
+            <h4>📋 STEPS</h4>
+            <p id="stepText">Select an exercise to see steps</p>
+          </div>
+          <div>
+            <h4>🔄 REPS · SETS</h4>
+            <div id="repsText" style="font-size: 2rem;">12 x 4</div>
+          </div>
+        </div>
+
+        <!-- Exercise Cards -->
+        <div class="exercise-grid" id="exerciseContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 📹 YAHAN APNI VIDEO/GIF URLS LAGAYEIN
+    const exercises = {
+      chest: [
+        {
+          name: "Smith Machine Press",
+         
+          machine: "Smith Machine",
+          steps: "1. Bench under bar 2. Lower to chest 3. Press up",
+          reps: "10 reps x 4",
+          // 🔴 YAHAN APNI VIDEO URL LAGAYEIN
+          videoUrl: "https://your-github-link.com/videos/chest-press.mp4",
+          // Agar GIF hai to ye use karein
+          gifUrl: "https://your-github-link.com/gifs/chest-press.gif",
+          thumbnail: "https://burnfit.io/wp-content/uploads/2023/11/BB_BP.gif"
+        },
+        {
+          name: "Pec Deck Fly",
+          target: "Sternal Head",
+          machine: "Pec Deck",
+          steps: "1. Sit back 2. Bring handles together 3. Squeeze",
+          reps: "12 reps x 3",
+          videoUrl: "https://your-github-link.com/videos/pec-fly.mp4",
+          thumbnail: "https://fitnessprogramer.com/wp-content/uploads/2021/05/10301301-Lever-Pec-Deck-Fly_Chest_720.gif"
+        },
+		{
+          name: "Pec Deck Fly",
+          target: "Sternal Head",
+          machine: "Pec Deck",
+          steps: "1. Sit back 2. Bring handles together 3. Squeeze",
+          reps: "12 reps x 3",
+          videoUrl: "https://your-github-link.com/videos/pec-fly.mp4",
+          thumbnail: "https://burnfit.io/wp-content/uploads/2023/11/SEAT_BB_SHD_PRESS.gif"
+        },
+		{
+          name: "Pec Deck Fly",
+          target: "Sternal Head",
+          machine: "Pec Deck",
+          steps: "1. Sit back 2. Bring handles together 3. Squeeze",
+          reps: "12 reps x 3",
+          videoUrl: "https://your-github-link.com/videos/pec-fly.mp4",
+          thumbnail: "https://fitliferegime.com/wp-content/uploads/2023/04/Decline-Dumbbell-Fly-1.gif"
+        },
+		{
+          name: "Pec Deck Fly",
+          target: "Sternal Head",
+          machine: "Pec Deck",
+          steps: "1. Sit back 2. Bring handles together 3. Squeeze",
+          reps: "12 reps x 3",
+          videoUrl: "https://your-github-link.com/videos/pec-fly.mp4",
+          thumbnail: "https://boxlifemagazine.com/wp-content/uploads/2024/01/DB-Incline-Squeeze-Press.gif"
+        },
+		{
+          name: "Pec Deck Fly",
+          target: "Sternal Head",
+          machine: "Pec Deck",
+          steps: "1. Sit back 2. Bring handles together 3. Squeeze",
+          reps: "12 reps x 3",
+          videoUrl: "https://your-github-link.com/videos/pec-fly.mp4",
+          thumbnail: "https://media.tenor.com/FupNUfpi7HQAAAAM/%E0%A4%95%E0%A4%B8%E0%A4%B0%E0%A4%A4-%E0%A4%B5%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%A4%AF%E0%A4%BE%E0%A4%AE.gif"
+        }
+		
+      ],
+      back: [
+        {
+          name: "Lat Pulldown",
+          target: "Latissimus Dorsi",
+          machine: "Lat Pulldown",
+          steps: "1. Wide grip 2. Pull to chest 3. Squeeze lats",
+          reps: "10 reps x 4",
+          videoUrl: "https://your-github-link.com/videos/lat-pulldown.mp4",
+          thumbnail: "https://fitnessvolt.com/wp-content/uploads/exercises/1080/barbell-bent-over-row-0027.gif"
+        },
+		{
+          name: "Lat Pulldown",
+          target: "Latissimus Dorsi",
+          machine: "Lat Pulldown",
+          steps: "1. Wide grip 2. Pull to chest 3. Squeeze lats",
+          reps: "10 reps x 4",
+          videoUrl: "https://your-github-link.com/videos/lat-pulldown.mp4",
+          thumbnail: "https://fitliferegime.com/wp-content/uploads/2023/09/Behind-the-Neck-Lat-Pulldown.gif"
+        },
+		{
+          name: "Lat Pulldown",
+          target: "Latissimus Dorsi",
+          machine: "Lat Pulldown",
+          steps: "1. Wide grip 2. Pull to chest 3. Squeeze lats",
+          reps: "10 reps x 4",
+          videoUrl: "https://your-github-link.com/videos/lat-pulldown.mp4",
+          thumbnail: "https://burnfit.io/wp-content/uploads/2023/11/SEATED_CABLE_ROW.gif"
+        },
+		{
+          name: "Lat Pulldown",
+          target: "Latissimus Dorsi",
+          machine: "Lat Pulldown",
+          steps: "1. Wide grip 2. Pull to chest 3. Squeeze lats",
+          reps: "10 reps x 4",
+          videoUrl: "https://your-github-link.com/videos/lat-pulldown.mp4",
+          thumbnail: "https://i.pinimg.com/originals/2b/ef/ba/2befbad569f6f8ad31fe03a77cf45ab6.gif"
+        },
+		{
+          name: "Lat Pulldown",
+          target: "Latissimus Dorsi",
+          machine: "Lat Pulldown",
+          steps: "1. Wide grip 2. Pull to chest 3. Squeeze lats",
+          reps: "10 reps x 4",
+          videoUrl: "https://your-github-link.com/videos/lat-pulldown.mp4",
+          thumbnail: "https://i.pinimg.com/originals/5f/ef/0d/5fef0dd91ffde554f7bf181acc154300.gif"
+        },
+		{
+          name: "Lat Pulldown",
+          target: "Latissimus Dorsi",
+          machine: "Lat Pulldown",
+          steps: "1. Wide grip 2. Pull to chest 3. Squeeze lats",
+          reps: "10 reps x 4",
+          videoUrl: "https://your-github-link.com/videos/lat-pulldown.mp4",
+          thumbnail: "https://i.pinimg.com/originals/5f/ef/0d/5fef0dd91ffde554f7bf181acc154300.gif"
+        }
+      ]
+      // Aise hi baaki exercises add karein...
+    };
+
+    // Add remaining muscle groups with same structure
+    exercises.biceps = [
+      {
+        name: "Preacher Curl",
+        target: "Biceps Brachii",
+        machine: "Preacher Bench",
+        steps: "1. Arms on pad 2. Curl up 3. Squeeze",
+        reps: "12 reps x 3",
+        videoUrl: "https://your-github-link.com/videos/preacher-curl.mp4",
+		thumbnail: "https://fitliferegime.com/wp-content/uploads/2023/09/Close-Grip-Preacher-Curl.gif"
+        
+      },
+	  {
+        name: "Preacher Curl",
+        target: "Biceps Brachii",
+        machine: "Preacher Bench",
+        steps: "1. Arms on pad 2. Curl up 3. Squeeze",
+        reps: "12 reps x 3",
+        videoUrl: "https://your-github-link.com/videos/preacher-curl.mp4",
+        thumbnail: "https://fitliferegime.com/wp-content/uploads/2023/10/Wide-Grip-EZ-Bar.gif"
+      },
+	  {
+        name: "Preacher Curl",
+        target: "Biceps Brachii",
+        machine: "Preacher Bench",
+        steps: "1. Arms on pad 2. Curl up 3. Squeeze",
+        reps: "12 reps x 3",
+        videoUrl: "https://your-github-link.com/videos/preacher-curl.mp4",
+        thumbnail: "https://i.pinimg.com/originals/2b/ef/ba/2befbad569f6f8ad31fe03a77cf45ab6.gif"
+      },
+	  {
+        name: "Preacher Curl",
+        target: "Biceps Brachii",
+        machine: "Preacher Bench",
+        steps: "1. Arms on pad 2. Curl up 3. Squeeze",
+        reps: "12 reps x 3",
+        videoUrl: "https://your-github-link.com/videos/preacher-curl.mp4",
+        thumbnail: "https://www.inspireusafoundation.org/wp-content/uploads/2023/02/cable-single-arm-hammer-curl.gif"
+      },
+	  {
+        name: "Preacher Curl",
+        target: "Biceps Brachii",
+        machine: "Preacher Bench",
+        steps: "1. Arms on pad 2. Curl up 3. Squeeze",
+        reps: "12 reps x 3",
+        videoUrl: "https://your-github-link.com/videos/preacher-curl.mp4",
+        thumbnail: "https://burnfit.io/wp-content/uploads/2023/11/CABLE_CURL.gif"
+      },
+	  {
+        name: "Preacher Curl",
+        target: "Biceps Brachii",
+        machine: "Preacher Bench",
+        steps: "1. Arms on pad 2. Curl up 3. Squeeze",
+        reps: "12 reps x 3",
+        videoUrl: "https://your-github-link.com/videos/preacher-curl.mp4",
+        thumbnail: "https://i.pinimg.com/originals/88/3d/06/883d061da85cd5b7bc90b59ec8e35194.gif"
+      }
+    ];
+
+    exercises.triceps = [
+      {
+        name: "Triceps Pushdown",
+        target: "Lateral Head",
+        machine: "Cable Machine",
+        steps: "1. Bar at chest 2. Push down 3. Lock out",
+        reps: "15 reps x 3",
+        videoUrl: "https://your-github-link.com/videos/triceps-pushdown.mp4",
+        thumbnail: "https://fitnessprogramer.com/wp-content/uploads/2022/11/One-arm-triceps-pushdown.gif"
+      },
+	  {
+        name: "Triceps Pushdown",
+        target: "Lateral Head",
+        machine: "Cable Machine",
+        steps: "1. Bar at chest 2. Push down 3. Lock out",
+        reps: "15 reps x 3",
+        videoUrl: "https://your-github-link.com/videos/triceps-pushdown.mp4",
+        thumbnail: "https://media.tenor.com/PZjMZqyfPgcAAAAM/db-tricep-kickback.gif"
+      },
+	  {
+        name: "Triceps Pushdown",
+        target: "Lateral Head",
+        machine: "Cable Machine",
+        steps: "1. Bar at chest 2. Push down 3. Lock out",
+        reps: "15 reps x 3",
+        videoUrl: "https://your-github-link.com/videos/triceps-pushdown.mp4",
+        thumbnail: "https://i.pinimg.com/originals/b0/7e/04/b07e041f3be7b6a0164b8a117300d9c4.gif"
+      },
+	  {
+        name: "Triceps Pushdown",
+        target: "Lateral Head",
+        machine: "Cable Machine",
+        steps: "1. Bar at chest 2. Push down 3. Lock out",
+        reps: "15 reps x 3",
+        videoUrl: "https://your-github-link.com/videos/triceps-pushdown.mp4",
+        thumbnail: "https://fitnessvolt.com/wp-content/uploads/2023/09/flat-bench-skull-crusher.gif"
+      },
+	  {
+        name: "Triceps Pushdown",
+        target: "Lateral Head",
+        machine: "Cable Machine",
+        steps: "1. Bar at chest 2. Push down 3. Lock out",
+        reps: "15 reps x 3",
+        videoUrl: "https://your-github-link.com/videos/triceps-pushdown.mp4",
+        thumbnail: "https://www.inspireusafoundation.org/wp-content/uploads/2022/11/bench-dips-on-floor.gif"
+      },
+	  {
+        name: "Triceps Pushdown",
+        target: "Lateral Head",
+        machine: "Cable Machine",
+        steps: "1. Bar at chest 2. Push down 3. Lock out",
+        reps: "15 reps x 3",
+        videoUrl: "https://your-github-link.com/videos/triceps-pushdown.mp4",
+        thumbnail: "https://burnfit.io/wp-content/uploads/2023/11/CABLE_FRONT_RAISE.gif"
+      }
+    ];
+
+    exercises.legs = [
+      {
+        name: "Leg Press",
+        target: "Quadriceps",
+        machine: "Leg Press Machine",
+        steps: "1. Place feet wide 2. Lower weight 3. Press up",
+        reps: "10 reps x 4",
+        videoUrl: "https://your-github-link.com/videos/leg-press.mp4",
+        thumbnail: "https://www.inspireusafoundation.org/wp-content/uploads/2022/03/barbell-full-squat.gif"
+      },
+	  {
+        name: "Leg Press",
+        target: "Quadriceps",
+        machine: "Leg Press Machine",
+        steps: "1. Place feet wide 2. Lower weight 3. Press up",
+        reps: "10 reps x 4",
+        videoUrl: "https://your-github-link.com/videos/leg-press.mp4",
+        thumbnail: "https://media1.tenor.com/m/bqKtsSuqilQAAAAC/gym.gif"
+      },
+	  {
+        name: "Leg Press",
+        target: "Quadriceps",
+        machine: "Leg Press Machine",
+        steps: "1. Place feet wide 2. Lower weight 3. Press up",
+        reps: "10 reps x 4",
+        videoUrl: "https://your-github-link.com/videos/leg-press.mp4",
+        thumbnail: "https://fitliferegime.com/wp-content/uploads/2024/08/Leg-Curl.gif"
+      },
+	  {
+        name: "Leg Press",
+        target: "Quadriceps",
+        machine: "Leg Press Machine",
+        steps: "1. Place feet wide 2. Lower weight 3. Press up",
+        reps: "10 reps x 4",
+        videoUrl: "https://your-github-link.com/videos/leg-press.mp4",
+        thumbnail: "https://burnfit.io/wp-content/uploads/2023/11/LEG_PRESS.gif"
+      },
+	  {
+        name: "Leg Press",
+        target: "Quadriceps",
+        machine: "Leg Press Machine",
+        steps: "1. Place feet wide 2. Lower weight 3. Press up",
+        reps: "10 reps x 4",
+        videoUrl: "https://your-github-link.com/videos/leg-press.mp4",
+        thumbnail: "https://fitliferegime.com/wp-content/uploads/2024/01/Hack-Squat.gif"
+      },
+	  {
+        name: "Leg Press",
+        target: "Quadriceps",
+        machine: "Leg Press Machine",
+        steps: "1. Place feet wide 2. Lower weight 3. Press up",
+        reps: "10 reps x 4",
+        videoUrl: "https://your-github-link.com/videos/leg-press.mp4",
+        thumbnail: "https://fitnessprogramer.com/wp-content/uploads/2025/07/Heel-Elevated-Goblet-Squat.gif"
+      }
+    ];
+
+    exercises.shoulder = [
+      {
+        name: "Shoulder Press",
+        target: "Deltoids",
+        machine: "Smith Machine",
+        steps: "1. Press overhead 2. Lower to ears",
+        reps: "10 reps x 4",
+        videoUrl: "https://your-github-link.com/videos/shoulder-press.mp4",
+        thumbnail: "https://images.pexels.com/photos/4164767/pexels-photo-4164767.jpeg"
+      }
+    ];
+
+    exercises.abs = [
+      {
+        name: "Crunch Machine",
+        target: "Rectus Abdominis",
+        machine: "Ab Machine",
+        steps: "1. Curl forward 2. Squeeze abs",
+        reps: "15 reps x 3",
+        videoUrl: "https://your-github-link.com/videos/ab-crunch.mp4",
+        thumbnail: "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExOWtsZDJjb2Q3Z2NwNGFkaTl3YmY1YzZ2b2Z4cnluMTZ3bjhjeWEwYiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Y2EpJ7TSP1TX1YomfC/giphy.gif"
+      }
+    ];
+
+    // Render function
+    function renderCategory(category) {
+      const container = document.getElementById('exerciseContainer');
+      const catExercises = exercises[category] || exercises.chest;
+      
+      let html = '';
+      catExercises.forEach(ex => {
+        html += `
+          <div class="ex-card">
+            <div class="anim-block">
+              <img class="static-img" src="${ex.thumbnail}" alt="${ex.name}">
+              
+              <!-- OPTION 1: Video Player -->
+              <div class="video-overlay">
+                <video width="100%" height="100%" autoplay loop muted playsinline>
+                  <source src="${ex.videoUrl}" type="video/mp4">
+                </video>
+              </div>
+              
+              <!-- OPTION 2: Agar GIF hai to ye use karein
+              <img class="gif-overlay" src="${ex.gifUrl}" alt="${ex.name} demo">
+              -->
+              
+              <span class="gif-badge">▶️ Play demo</span>
+            </div>
+            <div class="card-footer">
+              <h3>${ex.name}</h3>
+              <div class="target-muscle">🎯 ${ex.target}</div>
+              <span class="machine-name">⚙️ ${ex.machine}</span>
+              <div class="card-reps">
+                <span>⚡ ${ex.reps}</span>
+                <span>⏱️ 3-4 sets</span>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      
+      container.innerHTML = html;
+      
+      // Update steps and reps
+      if (catExercises.length > 0) {
+        document.getElementById('stepText').innerText = catExercises[0].steps;
+        document.getElementById('repsText').innerHTML = catExercises[0].reps;
+      }
+    }
+	 // ========== BMI CALCULATOR ==========
+    function calculateBMI() {
+      const height = parseFloat(document.getElementById('height').value) / 100;
+      const weight = parseFloat(document.getElementById('weight').value);
+      
+      if (height && weight) {
+        const bmi = (weight / (height * height)).toFixed(1);
+        let category = '';
+        if (bmi < 18.5) category = 'Underweight';
+        else if (bmi < 25) category = 'Normal';
+        else if (bmi < 30) category = 'Overweight';
+        else category = 'Obese';
+        
+        document.getElementById('bmiResult').textContent = `BMI: ${bmi} (${category})`;
+        speak(`Your BMI is ${bmi}, ${category}`);
+      }
+    }
+
+    // Event Listeners
+    document.querySelectorAll('.muscle-card, .cat-item').forEach(el => {
+      el.addEventListener('click', function() {
+        const cat = this.dataset.cat;
+        
+        // Update active states
+        document.querySelectorAll('.muscle-card, .cat-item').forEach(item => {
+          item.classList.remove('active', 'active-cat');
+        });
+        
+        document.querySelectorAll(`[data-cat="${cat}"]`).forEach(item => {
+          item.classList.add(item.classList.contains('muscle-card') ? 'active' : 'active-cat');
+        });
+        
+        renderCategory(cat);
+      });
+    });
+
+    // Initial render
+    renderCategory('chest');
+  </script>
+</body>
+</html>
